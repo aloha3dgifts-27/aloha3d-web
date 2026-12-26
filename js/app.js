@@ -131,13 +131,25 @@
     if (preg) window.PREGUNTAS = preg.map((o) => ({ p: o.pregunta, r: o.respuesta })).filter((q) => q.p);
   };
 
+  // ---------- Mostrar solo lo que tiene foto ----------
+  // Lo que no tiene foto no se muestra; una sección vacía se oculta
+  // junto con su enlace del menú, y aparece sola cuando se carga algo.
+  const conFoto = (lista) => (lista || []).filter((o) => o.foto);
+  const mostrarSeccion = (id, ver) => {
+    document.getElementById(id).hidden = !ver;
+    document.querySelectorAll('a[href="#' + id + '"]').forEach((a) => { if (a.closest("#menu")) a.hidden = !ver; });
+  };
+
   // ---------- Productos ----------
   const formatoPrecio = (p) => typeof p === "number" ? "$ " + p.toLocaleString("es-AR") : null;
   let catActual = "Todos";
   const etiquetaEjemplo = () => (C.modoEjemplo ? '<span class="etq">Ejemplo</span>' : "");
 
   const dibujarFiltros = () => {
-    $("#filtros").innerHTML = (window.CATEGORIAS || ["Todos"]).map((c) =>
+    const cats = [...new Set(conFoto(window.PRODUCTOS).map((p) => p.categoria).filter(Boolean))];
+    $("#filtros").hidden = cats.length < 2;
+    if (!cats.includes(catActual)) catActual = "Todos";
+    $("#filtros").innerHTML = ["Todos", ...cats].map((c) =>
       '<button role="tab" aria-selected="' + (c === catActual) + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>"
     ).join("");
   };
@@ -147,7 +159,9 @@
     ? "¡Hola Aloha3D! Quiero pedir: " + p.nombre + " (" + precio + ").\nNombre/s: \nCantidad: \nEnvío: a coordinar"
     : "¡Hola Aloha3D! Me interesa: " + p.nombre + ". ¿Me pasás el precio?\nNombre/s: \nCantidad: \nEnvío: a coordinar";
   const dibujarProductos = () => {
-    const lista = (window.PRODUCTOS || []).filter((p) => catActual === "Todos" || p.categoria === catActual);
+    const todos = conFoto(window.PRODUCTOS);
+    mostrarSeccion("productos", todos.length > 0);
+    const lista = todos.filter((p) => catActual === "Todos" || p.categoria === catActual);
     $("#lista-productos").innerHTML = lista.length ? lista.map((p) => {
       const precio = formatoPrecio(p.precio);
       return '<article class="card">' +
@@ -170,13 +184,17 @@
 
   // ---------- Trabajos, galería y preguntas ----------
   const dibujarTrabajos = () => {
-    $("#lista-trabajos").innerHTML = (window.TRABAJOS || []).map((t) =>
+    const trabajos = conFoto(window.TRABAJOS);
+    mostrarSeccion("trabajos", trabajos.length > 0);
+    $("#lista-trabajos").innerHTML = trabajos.map((t) =>
       '<article class="card"><div class="card-img">' + imagen(t, t.titulo, 800) + etiquetaEjemplo() + "</div>" +
       '<div class="card-body"><h3>' + esc(t.titulo) + "</h3><p>" + esc(t.detalle) + "</p></div></article>"
     ).join("");
   };
   const dibujarGaleria = () => {
-    $("#lista-galeria").innerHTML = (window.GALERIA || []).map((g, i) =>
+    const galeria = conFoto(window.GALERIA);
+    mostrarSeccion("galeria", galeria.length > 0);
+    $("#lista-galeria").innerHTML = galeria.map((g, i) =>
       '<button data-i="' + i + '" aria-label="Ver foto: ' + esc(g.texto) + '">' + imagen(g, g.texto, 600) + (g.texto ? "<span>" + esc(g.texto) + "</span>" : "") + "</button>"
     ).join("");
   };
@@ -191,7 +209,7 @@
   const visor = $("#visor");
   let ultimoFoco = null;
   const abrirVisor = (i) => {
-    const g = (window.GALERIA || [])[i];
+    const g = conFoto(window.GALERIA)[i];
     if (!g) return;
     ultimoFoco = document.activeElement;
     $("#visor-fig").innerHTML = (g.foto ? imagen(g, g.texto, 1600) : '<div class="muestra">' + icono(g.icono) + "</div>") +
@@ -219,6 +237,7 @@
     '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" aria-label="' + r.nombre + '"><svg aria-hidden="true"><use href="#' + r.i + '"/></svg><span>' + r.nombre + "</span></a>"
   ).join("");
   $("#redes-contacto").innerHTML = redesHtml;
+  if (!REDES.some((r) => r.nombre !== "WhatsApp")) $(".tarjeta-contacto h3").textContent = "Escribinos";
   $("#redes-pie").innerHTML = redesHtml;
   $("#redes-galeria").innerHTML = REDES.filter((r) => r.nombre !== "WhatsApp").map((r) =>
     '<a class="btn btn-borde" href="' + esc(r.url) + '" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#' + r.i + '"/></svg>Más fotos en ' + r.nombre + "</a>"
@@ -227,8 +246,11 @@
   // ---------- Datos de contacto ----------
   const num = String(C.whatsapp || "").replace(/\D/g, "");
   $("#dato-wa").textContent = num ? "WhatsApp: +" + num : "";
-  $("#dato-ciudad").textContent = C.ciudad || "";
-  $("#dato-horario").textContent = C.horario || "";
+  [["dato-ciudad", C.ciudad], ["dato-horario", C.horario]].forEach(([id, v]) => {
+    const dd = document.getElementById(id);
+    dd.textContent = v || "";
+    dd.hidden = dd.previousElementSibling.hidden = !v;   // sin dato, no se muestra
+  });
   $("#anio").textContent = new Date().getFullYear();
   if (C.modoEjemplo) {
     $("#aviso-ejemplo").hidden = false;
