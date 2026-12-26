@@ -156,7 +156,7 @@
           "<h3>" + esc(p.nombre) + "</h3>" +
           "<p>" + esc(p.descripcion) + "</p>" +
           (precio ? '<div class="precio">' + esc(precio) + "</div>" : '<div class="precio consultar">Precio a consultar</div>') +
-          '<a class="btn btn-naranja" target="_blank" rel="noopener" href="' + esc(linkWa(mensajePedido(p, precio))) + '">' + (precio ? "Pedir" : "Consultar") + "</a>" +
+          '<a class="btn btn-naranja" target="_blank" rel="noopener" href="' + esc(linkWa(mensajePedido(p, precio))) + '">' + (precio ? "Lo quiero" : "Consultar") + "</a>" +
         "</div></article>";
     }).join("") : '<p class="nota">Todavía no hay productos en esta categoría.</p>';
   };
