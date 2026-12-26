@@ -11,6 +11,8 @@ Sitio estático (HTML, CSS y JavaScript, sin servidor ni costos). Funciona en Gi
 | `js/config.js` | **Tu número de WhatsApp, links de redes, zona y horario** |
 | `js/datos.js` | **Productos, trabajos realizados, galería y preguntas frecuentes** |
 | `js/app.js` | La lógica (no hace falta tocarlo) |
+| `cargar.html`, `js/cargar.js` | Página privada para cargar productos con foto y precio |
+| `google/codigo.gs` | Código que va en Google Apps Script y guarda lo cargado (**sin la clave real**) |
 | `img/logo.jpg` | Tu logo original, sin modificar |
 
 ## Catálogo desde Google Drive (recomendado)

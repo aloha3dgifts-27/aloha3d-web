@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargar producto · Aloha3D Gifts</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="img/logo.jpg">
+<link rel="apple-touch-icon" href="img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+<style>
+.carga{max-width:520px;margin:0 auto;padding:28px 20px 60px}
+.carga h1{font-size:32px}
+.carga .form label{display:block;margin:18px 0 6px;font-weight:600}
+.carga .form small{color:var(--suave);font-weight:400}
+.carga .form .btn:disabled{opacity:.6;cursor:default;transform:none}
+.elegir-foto{position:relative;display:grid!important;place-items:center;text-align:center;aspect-ratio:4/3;border:2px dashed var(--naranja);border-radius:var(--radio);background:var(--fondo2);overflow:hidden;cursor:pointer;margin-top:0!important}
+.elegir-foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.elegir-foto:focus-within{outline:3px solid var(--naranja2);outline-offset:3px}
+.elegir-foto img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.elegir-foto svg{width:52px;height:52px;color:var(--naranja);margin:0 auto 8px;display:block}
+.mensaje-error{color:#ffb4a8;margin:14px 0 0}
+.listo{text-align:center;padding-top:24px}
+.listo img{max-height:260px;margin:0 auto 20px;border-radius:var(--radio)}
+.listo .btn,.enlaces a,.enlaces button{margin-top:12px}
+.enlaces{margin-top:32px;border-top:1px solid var(--borde);padding-top:12px;display:grid;justify-items:start}
+.enlaces button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="barra">
+  <div class="cont barra-in">
+    <a href="index.html" class="marca">
+      <img src="img/logo.jpg" alt="Logo de Aloha3D Gifts" width="44" height="44">
+      <span>Aloha3D <b>Gifts</b></span>
+    </a>
+  </div>
+</header>
+
+<main class="carga">
+  <section id="conectar" hidden>
+    <h1>Conectar con Google</h1>
+    <p>Se hace una sola vez en cada celular o computadora.</p>
+    <form id="form-conectar" class="form" novalidate>
+      <label for="c-url">Enlace que te dio Google</label>
+      <input id="c-url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="c-clave">Clave</label>
+      <input id="c-clave" type="password" autocomplete="off">
+      <p class="mensaje-error" role="alert" hidden></p>
+      <button class="btn btn-naranja ancho">Conectar</button>
+    </form>
+  </section>
+
+  <section id="cargar" hidden>
+    <h1>Cargar producto</h1>
+    <form id="form-cargar" class="form" novalidate>
+      <label class="elegir-foto">
+        <span id="foto-texto">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+          Tocá para sacar o elegir la foto
+        </span>
+        <img id="foto-vista" alt="Foto elegida" hidden>
+        <input id="p-foto" type="file" accept="image/*" aria-label="Foto del producto">
+      </label>
+      <label for="p-nombre">Nombre</label>
+      <input id="p-nombre" maxlength="80" autocomplete="off" placeholder="Ej. Llavero con nombre">
+      <label for="p-categoria">Categoría</label>
+      <select id="p-categoria">
+        <option value="">Elegí una</option>
+        <option>Llaveros</option>
+        <option>Chops</option>
+        <option>Cake toppers</option>
+        <option>Navidad</option>
+      </select>
+      <label for="p-precio">Precio <small>(vacío = "Precio a consultar")</small></label>
+      <input id="p-precio" inputmode="numeric" autocomplete="off" placeholder="Ej. 1500">
+      <label for="p-descripcion">Descripción <small>(opcional)</small></label>
+      <textarea id="p-descripcion" rows="3" maxlength="300"></textarea>
+      <p class="mensaje-error" role="alert" hidden></p>
+      <button class="btn btn-naranja ancho grande">Publicar en la web</button>
+    </form>
+    <div class="enlaces">
+      <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1MJE5GO-P_PLaYAKu2jvou5JTe6MQCt9c3GkJK_c8NLE/edit">Cambiar un precio o borrar un producto (planilla)</a>
+      <button type="button" id="desconectar">Desconectar este dispositivo</button>
+    </div>
+  </section>
+
+  <section id="listo" class="listo" hidden>
+    <img id="listo-foto" alt="">
+    <h1 tabindex="-1">¡Publicado!</h1>
+    <p id="listo-texto"></p>
+    <button type="button" class="btn btn-naranja ancho" id="otro">Cargar otro producto</button>
+    <a class="btn btn-borde ancho" href="index.html#productos">Ver en la web</a>
+  </section>
+</main>
+<script src="js/cargar.js?v=1"></script>
+</body>
+</html>
