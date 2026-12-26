@@ -1,5 +1,5 @@
 // =============================================================
-//  Aloha3D Gifts · página privada para cargar productos
+//  Aloha3D Gifts · página privada para cargar productos, trabajos y fotos
 //  Manda la foto y los datos a google/codigo.gs (Apps Script).
 //  El enlace y la clave quedan guardados solo en este dispositivo.
 // =============================================================
@@ -40,6 +40,9 @@
     let j;
     try { j = await r.json(); } catch (e) {
       throw new Error('Google respondió algo inesperado. Revisá que en la implementación diga "Cualquier usuario".');
+    }
+    if (!j.ok && !j.version && datos.tipo && datos.tipo !== "producto") {
+      throw new Error("Para cargar esto falta actualizar el código en Google.");
     }
     if (!j.ok) throw Object.assign(new Error(j.error || "No se pudo guardar."), { codigo: j.codigo });
     return j;
@@ -114,26 +117,52 @@
     if (!s) return null;
     return /^(\d+|\d{1,3}(\.\d{3})+)$/.test(s) ? Number(s.replace(/\./g, "")) : NaN;
   };
+  // Qué pide cada tipo y en qué sección de la web aparece
+  const TIPOS = {
+    producto: { ayuda: "Aparece en Productos, con su precio y el botón de WhatsApp.", nombre: "Nombre", ejemplo: "Ej. Llavero con nombre", detalle: "Descripción", seccion: "productos" },
+    trabajo: { ayuda: "Aparece en Trabajos realizados, sin precio.", nombre: "Título", ejemplo: "Ej. Souvenirs para un cumple de 15", detalle: "Detalle", seccion: "trabajos" },
+    galeria: { ayuda: "Aparece en la Galería: solo la foto y, si querés, un texto corto.", nombre: "Texto (opcional)", ejemplo: "Ej. Pedido listo para entregar", seccion: "galeria" }
+  };
+  const tipoElegido = () => $("#form-cargar").elements.tipo.value;
+  const mostrarTipo = () => {
+    const t = TIPOS[tipoElegido()];
+    $("#ayuda").textContent = t.ayuda;
+    $("#l-nombre").textContent = t.nombre;
+    $("#p-nombre").placeholder = t.ejemplo;
+    $("#solo-producto").hidden = t !== TIPOS.producto;
+    $("#con-detalle").hidden = !t.detalle;
+    $("#l-detalle").textContent = t.detalle || "";
+  };
+  $("#form-cargar").elements.tipo.forEach((r) => r.addEventListener("change", () => { error($("#form-cargar")); mostrarTipo(); }));
+  mostrarTipo();
+
   // Cualquier cambio en el formulario es un envío nuevo; un reintento igual, no
   $("#form-cargar").addEventListener("input", () => { envio = null; });
   $("#form-cargar").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
-    const nombre = $("#p-nombre").value.trim(), categoria = $("#p-categoria").value, precio = leerPrecio($("#p-precio").value);
+    const tipo = tipoElegido(), nombre = $("#p-nombre").value.trim(), detalle = $("#p-descripcion").value.trim();
+    const categoria = $("#p-categoria").value, precio = leerPrecio($("#p-precio").value);
     if (!foto) return error(f, "Falta la foto.");
-    if (!nombre) return error(f, "Falta el nombre.");
-    if (!categoria) return error(f, "Elegí la categoría.");
-    if (precio !== null && !(precio > 0)) return error(f, "Escribí el precio solo con números, por ejemplo 1500.");
+    if (!nombre && tipo !== "galeria") return error(f, tipo === "trabajo" ? "Falta el título." : "Falta el nombre.");
+    if (tipo === "producto" && !categoria) return error(f, "Elegí la categoría.");
+    if (tipo === "producto" && precio !== null && !(precio > 0)) return error(f, "Escribí el precio solo con números, por ejemplo 1500.");
+    const datos = {
+      producto: { nombre, categoria, precio, descripcion: detalle },
+      trabajo: { titulo: nombre, detalle },
+      galeria: { texto: nombre }
+    }[tipo];
     envio = envio || Date.now() + "-" + Math.random().toString(36).slice(2);
     error(f); ocupado(f, "Publicando…");
     try {
-      await llamar(conexion, {
-        accion: "publicar", id: envio, nombre, categoria, precio,
-        descripcion: $("#p-descripcion").value.trim(), foto: foto.split(",")[1]
-      });
+      await llamar(conexion, { accion: "publicar", tipo, id: envio, ...datos, foto: foto.split(",")[1] });
       $("#listo-foto").src = foto;
-      $("#listo-texto").textContent = nombre + " · " + (precio ? "$ " + precio.toLocaleString("es-AR") : "Precio a consultar");
-      f.reset(); foto = envio = null; mostrarFoto();
+      $("#listo-texto").textContent = tipo === "producto"
+        ? nombre + " · " + (precio ? "$ " + precio.toLocaleString("es-AR") : "Precio a consultar")
+        : nombre;
+      $("#ver-web").href = "index.html#" + TIPOS[tipo].seccion;
+      f.reset(); f.elements.tipo.value = tipo; // queda el mismo tipo para cargar varios seguidos
+      foto = envio = null; mostrarFoto();
       ver("listo");
       $("#listo h1").focus();
     } catch (x) {
