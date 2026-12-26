@@ -98,7 +98,7 @@
   };
   const sinTildes = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const leerHoja = async (id, hoja) => {
-    const url = "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(hoja);
+    const url = "https://docs.google.com/spreadsheets/d/" + id + "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(hoja);
     const r = await fetch(url);
     if (!r.ok) throw new Error("Hoja " + hoja + ": " + r.status);
     const [cab = [], ...resto] = parseCSV(await r.text());
