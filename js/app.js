@@ -141,6 +141,11 @@
       '<button role="tab" aria-selected="' + (c === catActual) + '" data-cat="' + esc(c) + '">' + esc(c) + "</button>"
     ).join("");
   };
+  // Mensaje de WhatsApp de cada producto: con precio, deja listo el pedido;
+  // sin precio, pregunta el precio.
+  const mensajePedido = (p, precio) => precio
+    ? "¡Hola Aloha3D! Quiero pedir: " + p.nombre + " (" + precio + ").\nNombre/s: \nCantidad: \nEnvío: a coordinar"
+    : "¡Hola Aloha3D! Me interesa: " + p.nombre + ". ¿Me pasás el precio?\nNombre/s: \nCantidad: \nEnvío: a coordinar";
   const dibujarProductos = () => {
     const lista = (window.PRODUCTOS || []).filter((p) => catActual === "Todos" || p.categoria === catActual);
     $("#lista-productos").innerHTML = lista.length ? lista.map((p) => {
@@ -151,7 +156,7 @@
           "<h3>" + esc(p.nombre) + "</h3>" +
           "<p>" + esc(p.descripcion) + "</p>" +
           (precio ? '<div class="precio">' + esc(precio) + "</div>" : '<div class="precio consultar">Precio a consultar</div>') +
-          '<a class="btn btn-naranja" target="_blank" rel="noopener" href="' + esc(linkWa("¡Hola Aloha3D! Me interesa: " + p.nombre + ". ¿Me pasás info y precio?")) + '">Consultar</a>' +
+          '<a class="btn btn-naranja" target="_blank" rel="noopener" href="' + esc(linkWa(mensajePedido(p, precio))) + '">' + (precio ? "Pedir" : "Consultar") + "</a>" +
         "</div></article>";
     }).join("") : '<p class="nota">Todavía no hay productos en esta categoría.</p>';
   };
