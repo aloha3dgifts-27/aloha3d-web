@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cargar producto · Aloha3D Gifts</title>
+<title>Cargar en la web · Aloha3D Gifts</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111111">
@@ -19,6 +19,14 @@
 .carga .form label{display:block;margin:18px 0 6px;font-weight:600}
 .carga .form small{color:var(--suave);font-weight:400}
 .carga .form .btn:disabled{opacity:.6;cursor:default;transform:none}
+.tipos{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tipos legend{font-weight:600;margin-bottom:8px;padding:0}
+.carga .tipos label{position:relative;margin:0}
+.tipos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tipos span{display:grid;place-items:center;min-height:48px;border:1px solid var(--borde);border-radius:12px;background:#161616}
+.tipos input:checked+span{background:var(--naranja);border-color:var(--naranja);color:#111;font-weight:700}
+.tipos input:focus-visible+span{outline:3px solid var(--naranja2);outline-offset:3px}
+.ayuda{color:var(--suave);font-size:15px;margin:4px 0 10px}
 .elegir-foto{position:relative;display:grid!important;place-items:center;text-align:center;aspect-ratio:4/3;border:2px dashed var(--naranja);border-radius:var(--radio);background:var(--fondo2);overflow:hidden;cursor:pointer;margin-top:0!important}
 .elegir-foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .elegir-foto:focus-within{outline:3px solid var(--naranja2);outline-offset:3px}
@@ -57,18 +65,26 @@
   </section>
 
   <section id="cargar" hidden>
-    <h1>Cargar producto</h1>
+    <h1>Cargar en la web</h1>
     <form id="form-cargar" class="form" novalidate>
+      <fieldset class="tipos">
+        <legend>¿Qué querés cargar?</legend>
+        <label><input type="radio" name="tipo" value="producto" checked><span>Producto</span></label>
+        <label><input type="radio" name="tipo" value="trabajo"><span>Trabajo</span></label>
+        <label><input type="radio" name="tipo" value="galeria"><span>Galería</span></label>
+      </fieldset>
+      <p id="ayuda" class="ayuda"></p>
       <label class="elegir-foto">
         <span id="foto-texto">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
           Tocá para sacar o elegir la foto
         </span>
         <img id="foto-vista" alt="Foto elegida" hidden>
-        <input id="p-foto" type="file" accept="image/*" aria-label="Foto del producto">
+        <input id="p-foto" type="file" accept="image/*" aria-label="Foto">
       </label>
-      <label for="p-nombre">Nombre</label>
+      <label for="p-nombre" id="l-nombre">Nombre</label>
       <input id="p-nombre" maxlength="80" autocomplete="off" placeholder="Ej. Llavero con nombre">
+      <div id="solo-producto">
       <label for="p-categoria">Categoría</label>
       <select id="p-categoria">
         <option value="">Elegí una</option>
@@ -79,13 +95,16 @@
       </select>
       <label for="p-precio">Precio <small>(vacío = "Precio a consultar")</small></label>
       <input id="p-precio" inputmode="numeric" autocomplete="off" placeholder="Ej. 1500">
-      <label for="p-descripcion">Descripción <small>(opcional)</small></label>
+      </div>
+      <div id="con-detalle">
+      <label for="p-descripcion"><span id="l-detalle">Descripción</span> <small>(opcional)</small></label>
       <textarea id="p-descripcion" rows="3" maxlength="300"></textarea>
+      </div>
       <p class="mensaje-error" role="alert" hidden></p>
       <button class="btn btn-naranja ancho grande">Publicar en la web</button>
     </form>
     <div class="enlaces">
-      <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1MJE5GO-P_PLaYAKu2jvou5JTe6MQCt9c3GkJK_c8NLE/edit">Cambiar un precio o borrar un producto (planilla)</a>
+      <a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1MJE5GO-P_PLaYAKu2jvou5JTe6MQCt9c3GkJK_c8NLE/edit">Cambiar o borrar algo ya cargado (planilla)</a>
       <button type="button" id="desconectar">Desconectar este dispositivo</button>
     </div>
   </section>
@@ -94,10 +113,10 @@
     <img id="listo-foto" alt="">
     <h1 tabindex="-1">¡Publicado!</h1>
     <p id="listo-texto"></p>
-    <button type="button" class="btn btn-naranja ancho" id="otro">Cargar otro producto</button>
-    <a class="btn btn-borde ancho" href="index.html#productos">Ver en la web</a>
+    <button type="button" class="btn btn-naranja ancho" id="otro">Cargar otro</button>
+    <a id="ver-web" class="btn btn-borde ancho" href="index.html#productos">Ver en la web</a>
   </section>
 </main>
-<script src="js/cargar.js?v=1"></script>
+<script src="js/cargar.js?v=2"></script>
 </body>
 </html>
